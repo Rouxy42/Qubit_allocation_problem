@@ -24,35 +24,40 @@ INSTANCES_A_TESTER = [1, 2, 3, 4]             # Mets list(range(1, 10)) pour les
 ALGORITHMES = None                            # None = détection auto dans Scripts/ (ou liste ex: ["genetique", "memetique"])
 NB_RUNS = 3                                   # Nombre de répétitions par couple (algo, instance)
 SAUVEGARDER_MEILLEURS_TXT = False             # True (ou --save-txt) pour générer les fichiers GroupeC_Challenge_X.txt
-HISTORIQUE_CSV = os.path.join(BENCHMARK_DIR, "historique_benchmark.csv")
+RUNS_DIR = os.path.join(BENCHMARK_DIR, "runs")
 RAPPORT_HTML = os.path.join(BENCHMARK_DIR, "benchmark_report.html")
 
 
 # =======================================================
 # 2. DÉCOUVERTE DES ALGORITHMES & MÉTADONNÉES GIT
 # =======================================================
+ALGORITHMES_IGNORES = {"example"}             # Scripts utilitaires/exemples à ignorer lors de la détection auto
+
+
+def _accepte_args_benchmark(main_fn):
+    """Retourne True si main() accepte (inst, fitness, n, m), False si main() s'appelle sans argument."""
+    sig = inspect.signature(main_fn)
+    params = list(sig.parameters.values())
+    accepts_varargs = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params)
+    positional_count = sum(
+        1 for p in params
+        if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+    )
+    return accepts_varargs or positional_count >= 4
+
+
 def decouvrir_algorithmes(scripts_pkg, selection=None):
-    """Retourne les algorithmes de Scripts/ compatibles avec main(inst, fitness, n, m)."""
+    """Retourne les algorithmes de Scripts/ ayant une fonction main()."""
     if selection:
         return list(selection)
 
     compatibles = []
     for nom, mod in sorted(scripts_pkg._MODULES.items()):
+        if nom in ALGORITHMES_IGNORES:
+            continue
         main_fn = getattr(mod, "main", None)
-        if not callable(main_fn):
-            continue
-        try:
-            sig = inspect.signature(main_fn)
-            params = list(sig.parameters.values())
-            accepts_varargs = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params)
-            positional_count = sum(
-                1 for p in params
-                if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-            )
-            if accepts_varargs or positional_count >= 4:
-                compatibles.append(nom)
-        except (TypeError, ValueError):
-            continue
+        if callable(main_fn):
+            compatibles.append(nom)
     return compatibles
 
 
@@ -125,6 +130,10 @@ def lancer_benchmark(instances, algos, nb_runs, meta, save_txt=SAUVEGARDER_MEILL
     if not algos_a_lancer:
         raise RuntimeError("Aucun algorithme compatible trouvé dans Scripts/.")
 
+    os.makedirs(RUNS_DIR, exist_ok=True)
+    safe_auteur = "".join(c if c.isalnum() or c in "-_" else "_" for c in meta["auteur"]).strip("_") or "user"
+    run_csv_path = os.path.join(RUNS_DIR, f"{meta['run_id']}_{safe_auteur}.csv")
+
     resultats = []
 
     print("==========================================================")
@@ -141,8 +150,18 @@ def lancer_benchmark(instances, algos, nb_runs, meta, save_txt=SAUVEGARDER_MEILL
         def fitness_inst(mapping):
             return fitness_inner(mapping, circuit, backend)
 
+        # Expose le contexte sur __main__ pour les scripts qui utilisent `from __main__ import ...` (ex: aco.py)
+        main_mod = sys.modules["__main__"]
+        main_mod.instance_num = inst
+        main_mod.backend = backend
+        main_mod.circuit = circuit
+        main_mod.n = n
+        main_mod.m = m
+        main_mod.fitness = fitness_inst
+
         for algo_name in algos_a_lancer:
             module_algo = getattr(Scripts, algo_name)
+            passe_args = _accepte_args_benchmark(module_algo.main)
             couts_runs = []
             temps_runs = []
             evals_runs = []
@@ -152,9 +171,11 @@ def lancer_benchmark(instances, algos, nb_runs, meta, save_txt=SAUVEGARDER_MEILL
 
             for r in range(1, nb_runs + 1):
                 print(f"  -> [{algo_name}] Run {r}/{nb_runs}...", end=" ", flush=True)
-                nom_affiche, mapping, cout, duree, nb_evals = module_algo.main(
-                    inst, fitness_inst, n, m
-                )
+                if passe_args:
+                    res = module_algo.main(inst, fitness_inst, n, m)
+                else:
+                    res = module_algo.main()
+                nom_affiche, mapping, cout, duree, nb_evals = res
                 nom_affiche_final = nom_affiche or algo_name
                 couts_runs.append(cout)
                 temps_runs.append(duree)
@@ -203,17 +224,17 @@ def lancer_benchmark(instances, algos, nb_runs, meta, save_txt=SAUVEGARDER_MEILL
             }
             resultats.append(ligne)
 
-            # Sauvegarde incrémentale : CSV + HTML mis à jour après chaque couple (instance, algo)
-            ajouter_a_historique_csv([ligne], HISTORIQUE_CSV)
-            generate_html_report(HISTORIQUE_CSV, RAPPORT_HTML, nom_groupe=NOM_GROUPE, records_dir=SOLUTIONS_DIR)
+            # Sauvegarde incrémentale : fichier CSV dédié à ce run + HTML consolidé
+            ajouter_a_historique_csv([ligne], run_csv_path)
+            generate_html_report(RUNS_DIR, RAPPORT_HTML, nom_groupe=NOM_GROUPE, records_dir=SOLUTIONS_DIR)
 
-    return resultats
+    return run_csv_path
 
 
 # =======================================================
 # 4. SAUVEGARDE HISTORIQUE CSV & GÉNÉRATION DU RAPPORT HTML
 # =======================================================
-def ajouter_a_historique_csv(resultats, csv_path=HISTORIQUE_CSV):
+def ajouter_a_historique_csv(resultats, csv_path):
     """Ajoute les nouveaux résultats à l'historique CSV sans écraser les précédents."""
     if not resultats:
         return
@@ -248,8 +269,8 @@ if __name__ == "__main__":
     args = parser_args()
     if not args.report_only:
         meta = collecter_metadonnees_version(note=args.note)
-        lancer_benchmark(args.instances, args.algos, args.runs, meta, save_txt=args.save_txt)
-        print(f"\nHistorique CSV mis à jour : {HISTORIQUE_CSV}")
+        run_csv = lancer_benchmark(args.instances, args.algos, args.runs, meta, save_txt=args.save_txt)
+        print(f"\nRun sauvegardé dans : {run_csv}")
 
-    out_html = generate_html_report(HISTORIQUE_CSV, RAPPORT_HTML, nom_groupe=NOM_GROUPE, records_dir=SOLUTIONS_DIR)
+    out_html = generate_html_report(RUNS_DIR, RAPPORT_HTML, nom_groupe=NOM_GROUPE, records_dir=SOLUTIONS_DIR)
     print(f"Dashboard HTML dynamique généré : {out_html}")
