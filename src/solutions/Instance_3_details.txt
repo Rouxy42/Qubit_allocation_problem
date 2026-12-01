@@ -15,11 +15,11 @@ Run ID           : 2026-11-28_15h07m54
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : insulaire (Score moy: 2.994 | Rang moy: 2.40 | 5/5 instances)
-Coût sur Inst 3     : 117 (moy: 117.67, std: 0.58, temps moy: 26.21s)
-Mapping              : 0 3 14 2 6 11 4 9 5 10
+Meilleur algo global : memetiquev2 (Score moy: 3.016 | Rang moy: 3.50 | 4/9 instances)
+Coût sur Inst 3     : 110 (moy: 119.00, std: 9.00, temps moy: 28.72s)
+Mapping              : 9 6 10 4 13 12 0 3 14 2
 Auteur               : Babilou
-Date                 : 30/11/2026 à 10h26
-Version Git          : main @ 201044d (dirty)
-Note benchmark       : test modzddzddele algo du I
-Run ID               : 2026-11-30_10h26m58
+Date                 : 28/11/2026 à 14h43
+Version Git          : feat/memetique-v2 @ e891552 (dirty)
+Note benchmark       : memetiquev2 recalibre
+Run ID               : 2026-11-28_14h43m02

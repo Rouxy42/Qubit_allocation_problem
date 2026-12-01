@@ -1,0 +1,19 @@
+================================================================
+INSTANCE 8 (n=20, m=27) — DÉTAILS DES SOLUTIONS
+================================================================
+
+1) RECORD ABSOLU SUR L'INSTANCE 8
+----------------------------------------------------------------
+Coût record      : 23
+Mapping          : 26 22 15 18 8 5 4 0 21 23 10 2 14 12 19 7 24 25 16 11
+Algorithme       : genetique_hybride_v1 (Glouton + Ilots + VNS)
+Auteur           : Rouxy42
+Date             : 01/12/2026 - fusion 9 instances
+Version Git      : feat/genetique-hybridation @ 4aacb8f (dirty)
+Note benchmark   : fusion run 1-4 et run 5-9
+Run ID           : 2026-12-01_19h07m03_fusion
+
+2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
+----------------------------------------------------------------
+Meilleur algo global : memetiquev2 (Score moy: 3.016 | Rang moy: 3.50 | 4/9 instances)
+(Pas encore exécuté sur l'instance 8)
