@@ -913,10 +913,30 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     const ALL_INSTANCES_ID = "__ALL__";
 
     const PALETTE = [
-      "#38bdf8", "#34d399", "#a78bfa", "#fbbf24", "#f87171",
-      "#2dd4bf", "#fb7185", "#818cf8", "#facc15", "#4ade80",
-      "#f472b6", "#60a5fa", "#c084fc", "#fb923c"
+      "#38bdf8", // Cyan vif
+      "#f43f5e", // Rouge framboise
+      "#22c55e", // Vert franc
+      "#facc15", // Jaune vif
+      "#c084fc", // Violet clair
+      "#fb923c", // Orange vif
+      "#e2e8f0", // Blanc perle
+      "#ec4899", // Magenta
+      "#a3e635", // Vert citron
+      "#2dd4bf", // Turquoise
+      "#818cf8", // Indigo
+      "#fbbf24"  // Ambre
     ];
+
+    const LINE_DASHES = [
+      [],
+      [8, 4],
+      [2, 3],
+      [10, 4, 2, 4],
+      [14, 5],
+      [5, 5]
+    ];
+
+    const POINT_STYLES = ["circle", "triangle", "rect", "star", "crossRot", "rectRounded"];
 
     let state = {
       rows: INITIAL_DATA.rows || [],
@@ -935,9 +955,28 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       charts: {}
     };
 
-    function algoColor(algo) {
+    function algoIndex(algo) {
       const idx = state.allAlgos.indexOf(algo);
-      return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
+      return idx >= 0 ? idx : 0;
+    }
+
+    function algoColor(algo) {
+      return PALETTE[algoIndex(algo) % PALETTE.length];
+    }
+
+    function algoDash(algo) {
+      return LINE_DASHES[algoIndex(algo) % LINE_DASHES.length];
+    }
+
+    function algoPointStyle(algo) {
+      return POINT_STYLES[algoIndex(algo) % POINT_STYLES.length];
+    }
+
+    function algoSwatchSvg(algo) {
+      const c = algoColor(algo);
+      const dash = algoDash(algo);
+      const dashAttr = dash.length ? `stroke-dasharray="${dash.join(",")}"` : "";
+      return `<svg width="26" height="12" viewBox="0 0 26 12" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="6" x2="25" y2="6" stroke="${c}" stroke-width="2.4" ${dashAttr}/><circle cx="13" cy="6" r="3" fill="${c}" stroke="#0b1120" stroke-width="1"/></svg>`;
     }
 
     function parseCSV(text) {
@@ -1380,6 +1419,8 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       const datasets = summaries.map(s => {
         const c = algoColor(s.algo);
+        const dash = algoDash(s.algo);
+        const ptStyle = algoPointStyle(s.algo);
         const data = [
           ...instances.map(inst => {
             const m = s.rows.find(r => r.instance === inst);
@@ -1392,13 +1433,16 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
           data,
           borderColor: c,
           backgroundColor: c + "33",
-          borderWidth: 2.2,
-          tension: 0.18,
+          borderWidth: 2.6,
+          borderDash: dash,
+          tension: 0.16,
           spanGaps: true,
-          pointRadius: data.map((_, i) => (i === lastIdx ? 7 : 4.5)),
-          pointHoverRadius: data.map((_, i) => (i === lastIdx ? 9 : 7)),
-          pointStyle: data.map((_, i) => (i === lastIdx ? "rectRot" : "circle")),
-          pointBackgroundColor: c
+          pointRadius: data.map((_, i) => (i === lastIdx ? 8 : 5.5)),
+          pointHoverRadius: data.map((_, i) => (i === lastIdx ? 10 : 8)),
+          pointStyle: data.map((_, i) => (i === lastIdx ? "rectRot" : ptStyle)),
+          pointBackgroundColor: c,
+          pointBorderColor: "#0b1120",
+          pointBorderWidth: 1.5
         };
       });
 
@@ -1410,7 +1454,9 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { labels: { color: "#cbd5e1", boxWidth: 12 } },
+            legend: {
+              labels: { color: "#cbd5e1", boxWidth: 28, padding: 14 }
+            },
             tooltip: {
               callbacks: {
                 label: (ctx) => ctx.raw !== null ? `${ctx.dataset.label.split(" (")[0]}: ${Number(ctx.raw).toFixed(3)}` : null
@@ -1443,7 +1489,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
           : "";
         return `
         <div class="rank-chip ${idx === 0 ? "best" : ""}" ${bestStyle}>
-          <div><span class="algo-dot" style="background:${c}"></span><strong>#${idx + 1} ${s.algo}</strong></div>
+          <div>${algoSwatchSvg(s.algo)}<strong>#${idx + 1} ${s.algo}</strong></div>
           <div class="subtitle">
             Score moy: <strong>${s.avgScore !== null ? s.avgScore.toFixed(3) : "-"}</strong>
             • Rang moy: <strong>${s.avgRank !== null ? s.avgRank.toFixed(2) : "-"}</strong>
@@ -1653,8 +1699,13 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
           data,
           borderColor: c,
           backgroundColor: c + "33",
-          borderWidth: 2.4,
-          pointRadius: 4,
+          borderWidth: 2.5,
+          borderDash: algoDash(algo),
+          pointStyle: algoPointStyle(algo),
+          pointRadius: 5,
+          pointBackgroundColor: c,
+          pointBorderColor: "#0b1120",
+          pointBorderWidth: 1.5,
           spanGaps: true,
           tension: 0.2
         };
