@@ -4,18 +4,18 @@ INSTANCE 8 (n=20, m=27) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 8
 ----------------------------------------------------------------
-Coût record      : 28
-Mapping          : 12 13 7 4 18 23 8 9 0 3 2 22 6 24 21 11 1 25 19 15
-Algorithme       : grasp (GRASP réactif)
-Auteur           : Babilou
-Date             : 01/12/2026 à 16h47
-Version Git      : main @ 5aac927 (clean)
-Note benchmark   : test modele alg
-Run ID           : 2026-12-01_16h47m37
+Coût record      : 25
+Mapping          : 14 6 15 18 11 9 22 25 17 23 21 24 19 8 3 13 12 1 7 4
+Algorithme       : tabou (Recherche Tabou)
+Auteur           : Murat Aydin
+Date             : 01/12/2026 à 17h57
+Version Git      : feat/tabou-algorithm @ 18b7ce5 (clean)
+Note benchmark   : Tabou init gloutonne (instances 1-9)
+Run ID           : 2026-12-01_17h57m02
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 2.995 | Rang moy: 2.11 | 9/9 instances)
+Meilleur algo global : memetiquev2 (Score moy: 3.059 | Rang moy: 2.11 | 9/9 instances)
 Coût sur Inst 8     : 30 (moy: 30.00, std: 0.00, temps moy: 34.04s)
 Mapping              : 13 10 16 12 5 4 24 15 25 8 23 21 2 11 9 19 26 7 1 3
 Auteur               : Babilou

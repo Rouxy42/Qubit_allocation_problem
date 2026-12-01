@@ -4,18 +4,18 @@ INSTANCE 9 (n=25, m=27) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 9
 ----------------------------------------------------------------
-Coût record      : 43
-Mapping          : 12 17 7 9 8 26 1 22 19 18 14 5 3 4 2 10 11 13 15 24 23 21 25 16 20
-Algorithme       : memetiquev2 (Memetique Auto-Adaptatif)
-Auteur           : Babilou
-Date             : 01/12/2026 à 16h47
-Version Git      : main @ 5aac927 (clean)
-Note benchmark   : test modele alg
-Run ID           : 2026-12-01_16h47m37
+Coût record      : 41
+Mapping          : 26 17 19 16 20 25 22 24 23 18 21 15 2 6 4 1 3 11 5 8 14 13 12 10 7
+Algorithme       : vns (Recherche VNS)
+Auteur           : Murat Aydin
+Date             : 01/12/2026 à 17h40
+Version Git      : feat/VNS-algorithm @ 31af57c (clean)
+Note benchmark   : VNS init gloutonne (instances 1-9)
+Run ID           : 2026-12-01_17h40m31
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 2.995 | Rang moy: 2.11 | 9/9 instances)
+Meilleur algo global : memetiquev2 (Score moy: 3.059 | Rang moy: 2.11 | 9/9 instances)
 Coût sur Inst 9     : 43 (moy: 43.00, std: 0.00, temps moy: 24.86s)
 Mapping              : 12 17 7 9 8 26 1 22 19 18 14 5 3 4 2 10 11 13 15 24 23 21 25 16 20
 Auteur               : Babilou

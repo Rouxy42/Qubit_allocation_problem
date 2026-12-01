@@ -15,7 +15,7 @@ Run ID           : 2026-11-29_22h45m30
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 2.995 | Rang moy: 2.11 | 9/9 instances)
+Meilleur algo global : memetiquev2 (Score moy: 3.059 | Rang moy: 2.11 | 9/9 instances)
 Coût sur Inst 2     : 62 (moy: 65.33, std: 5.77, temps moy: 96.10s)
 Mapping              : 14 13 0 15 1 2 3 12 4 9 10 7 8 6 5 11
 Auteur               : Babilou
