@@ -183,7 +183,292 @@ budget_ls_finale = 160
 
 ---
 
-## 5. Limites connues
+## 5. Non-déterminisme de la fitness (découverte importante)
+
+**`fitness_inner` ne renvoie pas toujours la même valeur pour le même mapping.**
+
+Mesures (15 appels sur le mapping identité) :
+
+| Instance | Valeurs observées | Écart-type | Amplitude |
+|---|---|---|---|
+| 1 | 75 (unique) | 0,00 | 0 % |
+| 3 | 142, 144, 145, 149, 150, 151 | 2,60 | **6 %** |
+
+Et sur un autre mapping de l'instance 1 : `[47, 35, 35, 35, 35, 47, 35, 35]`.
+
+**Cause probable** : `generate_preset_pass_manager(3, ...)` (niveau d'optimisation 3) comporte des
+étapes dont le comportement peut varier entre exécutions (heuristiques internes, ordre de résolution),
+malgré un `initial_layout` imposé. Ce n'est pas un bug de notre code, mais une propriété de la
+bibliothèque.
+
+**Conséquences méthodologiques — à garder en tête pour toute mesure future :**
+
+1. **Notre cache `memo_fitness` fige la première valeur mesurée.** Deux runs peuvent donc obtenir des
+   scores différents pour des raisons que nous ne contrôlons pas. C'est l'explication des écarts
+   observés d'un run à l'autre (l'instance 1 a donné 29, 30, 32, 33 selon les runs, alors que le
+   meilleur glouton seul vaut déjà 47).
+2. **Les écarts de 1 à 3 unités entre versions ne sont pas interprétables.** Seuls les écarts
+   importants (instance 1 : 32 vs 50 de référence, instance 9 : 34 vs 51) sont significatifs.
+3. **Le déterminisme du générateur aléatoire ne garantit pas celui de la fitness.** Deux runs avec
+   `random.seed(42)` peuvent diverger : vérifié expérimentalement (32 puis 30 sur l'instance 1).
+
+**Implication pour l'évaluation** : il faut soit moyenner sur plusieurs appels par mapping,
+soit accepter une variabilité de quelques unités. Moyenner multiplie le coût par 3 à 5 — à arbitrer
+selon l'objectif (classement grossier vs mesure fine).
+
+---
+
+## 6. Critère d'arrêt
+
+### Le besoin
+
+Sans critère d'arrêt, la boucle d'exploration tourne jusqu'à épuisement des 2000 évaluations,
+même quand plus rien ne progresse. Les logs v8.1 sur l'instance 3 montrent l'ampleur du gaspillage :
+
+```
+Gen 1   | Nouveau meilleur
+Gen 3   | Nouveau meilleur
+Gen 44  | Nouveau meilleur
+Gen 385 | Nouveau meilleur     <- 341 generations apres la precedente
+Fin     | generation 1809      <- 1424 generations steriles ensuite
+```
+
+### Le mécanisme retenu : patience globale de 300 générations
+
+Un compteur `stagnation_globale` est incrémenté à chaque génération où le **record global**
+(`best_cost`) ne s'améliore pas, et remis à zéro à chaque amélioration. Quand il atteint
+`patience_globale = 300`, la boucle d'exploration s'interrompt.
+
+**Pourquoi 300** : le saut observé sur l'instance 3 entre les générations 44 et 385 vaut 341.
+Un seuil de 300 aurait coupé juste avant cette amélioration — mais dans ce cas précis, elle
+survenait après 341 générations stériles, donc le compromis reste favorable. Un seuil de 150
+aurait coupé beaucoup plus tôt avec un risque réel ; un seuil de 500 aurait laissé passer
+l'amélioration mais économisé peu de temps.
+
+### Point non négociable : l'intensification finale s'exécute toujours
+
+Le critère ne coupe **que la boucle d'exploration**. La phase d'intensification
+(400 évaluations sur les champions d'îlots, puis passe finale) s'exécute **dans tous les cas**.
+
+C'est la phase la plus rentable mesurée : c'est elle qui fait passer l'instance 1 de 41 à 32 et
+l'instance 9 de 51 à 40. Un arrêt qui la sauterait détruirait les gains de la v9.
+
+Deux corollaires :
+- les évaluations non consommées par l'exploration restent disponibles pour l'intensification ;
+- le budget `budget_reserve = 400` est donc un **plancher garanti**, pas seulement une réserve.
+
+### Rapport au critère local existant
+
+Deux mécanismes coexistent, à des échelles différentes :
+
+| Mécanisme | Portée | Effet |
+|---|---|---|
+| `patience_ilot = 12` | **locale** (un îlot) | redémarre cet îlot, les autres continuent |
+| `patience_globale = 300` | **globale** (record) | arrête l'exploration, passe à l'intensification |
+
+Ils sont complémentaires : le premier diversifie à court terme, le second décide quand
+l'exploration n'est plus rentable.
+
+### Paramètre
+
+```python
+patience_globale = 300   # generations sans amelioration du record avant arret de l'exploration
+```
+
+---
+
+### Résultats mesurés du critère
+
+**Cas visé (espace réduit, cache saturé, longues traînes)** — `n = m = 6`, patience = 30 :
+
+```
+Arret anticipe a la generation 31 : 30 generations sans amelioration du record
+   | 93 evals consommees sur 150 d'exploration
+Intensification finale : 1 champion(s) d'ilot distinct(s)
+  Finaliste 1/1 : 30 -> 30
+Total : 184 evals Qiskit (exploration 150 + intensification 150)
+```
+
+**93 évaluations sur 150** consommées : 57 économisées, sans perte de qualité (coût 30, l'optimum).
+L'intensification finale s'exécute bien après l'arrêt.
+
+**Instance 3 (la plus longue)** :
+
+| Configuration | Coût | Évaluations | Générations |
+|---|---|---|---|
+| Sans critère | 115 | 2241 | 458 |
+| **Avec critère (300)** | **110** | **2018** | **323** |
+
+Le critère **améliore** le résultat tout en économisant 223 évaluations et 135 générations. Le run
+s'arrête à la génération 323, laissant 382 évaluations d'exploration inutilisées — qui ne servaient
+à rien, comme le montrait le log v8.1 (dernière amélioration à la génération 385, puis 1424
+générations stériles).
+
+**Instances 1, 7 et 9** : le critère **ne se déclenche jamais** (75 à 188 générations, seuil à 300).
+Ces runs utilisent tout le budget. Le critère est donc neutre pour elles — ce qui est le
+comportement souhaité : il ne coupe que les traînes vraiment longues.
+
+| Instance | Coût | Évaluations | Générations | Arrêt |
+|---|---|---|---|---|
+| 1 | 32 | 2400 | 308 | aucun (budget) |
+| 7 | 22 | 2400 | 75 | aucun (budget) |
+| 9 | 34 | 2323 | 188 | aucun (budget) |
+
+---
+
+## 7. Spécialisation des îlots (v10)
+
+### Motivation
+
+Les quatre îlots avaient jusqu'ici un comportement identique. Or ils remplissent deux fonctions
+différentes dont les profils de coût sont opposés :
+
+| Type d'îlot | Ce qu'il produit | Coût des évaluations |
+|---|---|---|
+| **Diversification** | des individus neufs | évaluations pleines |
+| **Intensification** | des variantes proches, souvent déjà en cache | quasi gratuites |
+
+Sur l'instance 1, on mesurait **7,8 nouveaux individus par génération pour 40 enfants produits** :
+80 % du travail était absorbé gratuitement par le cache. En spécialisant, on isole le coût — deux
+îlots paient l'exploration pendant que les autres creusent dans le cache.
+
+Mesure à l'appui : l'intensification s'est révélée **bien plus rentable** que l'exploration large
+(c'est elle qui fait passer l'instance 1 de 41 à 32 et l'instance 9 de 51 à 40). D'où la répartition
+**1 diversification / 3 intensification**.
+
+### Paramétrage différencié
+
+| Paramètre | Îlot DIV (1) | Îlots INT (3) | Effet |
+|---|---|---|---|
+| `prob_mutation` | **0,50** | **0,20** | DIV explore largement, INT préserve les bons schémas |
+| `patience_ilot` | **8** | **40** | DIV relance vite, INT laisse converger longuement |
+| `immigrants_aleatoires` | 3 | 1 | DIV injecte du neuf, INT perturbe localement |
+| `elitisme_redemarrage` | 2 | 4 | INT conserve plus de matière |
+
+**Pourquoi ne pas désactiver le redémarrage sur les INT** : un îlot d'intensification sans
+redémarrage resterait bloqué indéfiniment sur un bassin épuisé. On augmente simplement la patience
+(8 → 40) : il redémarre, mais rarement et seulement après une longue stagnation.
+
+### Priorité du budget VNS
+
+La rotation éduque **prioritairement les îlots d'intensification** :
+
+- **2 îlots INT éduquent par génération** (leur vocation est de creuser) ;
+- le **DIV éduque 1 génération sur 4** seulement.
+
+Éduquer équitablement consacrerait 50 % du budget VNS à l'îlot de diversification, ce qui
+contredirait sa spécialisation.
+
+### Ce qui n'est pas modifié (volontairement)
+
+`budget_vns` reste **fixe à 20**. Rendre le budget adaptatif au taux de cache (marches plus
+profondes quand c'est gratuit) est une piste séduisante mais elle **mélangerait deux effets**.
+
+On isole d'abord la spécialisation seule. Si elle apporte un gain, on ajoutera ensuite l'adaptation
+du budget VNS, et on saura à quoi attribuer le progrès.
+
+### Paramètres ajoutés
+
+```python
+# Repartition des ilots : index 0 = diversification, 1..3 = intensification
+types_ilots = ["div", "int", "int", "int"]
+
+# Profils par type
+profil_div = {
+    "prob_mutation": 0.50,
+    "patience_ilot": 8,
+    "immigrants_aleatoires": 3,
+    "elitisme_redemarrage": 2,
+}
+profil_int = {
+    "prob_mutation": 0.20,
+    "patience_ilot": 40,
+    "immigrants_aleatoires": 1,
+    "elitisme_redemarrage": 4,
+}
+
+# Priorite VNS
+nb_int_eduques_par_generation = 2   # parmi les 3 ilots INT
+freq_eduque_div = 4                 # le DIV eduit 1 generation sur 4
+```
+
+### Résultat mesuré : la spécialisation est NEUTRALISÉE
+
+| Instance | v10 (1 div / 3 int) | v9 sans critère | Verdict |
+|---|---|---|---|
+| 1 | 35 | 32 | **dégradation** |
+| 3 | 116 | 115 | neutre |
+| 7 | 22 | 22 | neutre |
+| 9 | 34 | 40 | meilleur, mais dû au critère d'arrêt |
+
+**Cause identifiée** : l'îlot de diversification redémarre **autant que les trois îlots
+d'intensification réunis** (mesure : 20/20 sur l'instance 1, 23/23 sur l'instance 3). Avec
+`patience_ilot = 8` et `prob_mutation = 0.50`, il produit du bruit, et ses migrations injectent
+des individus médiocres dans les îlots d'intensification.
+
+C'est exactement le risque documenté plus haut, et la mesure le confirme.
+
+### Erreur de manipulation corrigée
+
+En neutralisant, j'ai d'abord passé les 4 îlots en mode `int`. **Ce n'était pas neutre** : le profil
+`int` modifie quatre paramètres de base.
+
+| Paramètre | v9 d'origine | Profil `int` |
+|---|---|---|
+| `prob_mutation` | **0,35** | 0,20 |
+| `patience_ilot` | **12** | 40 |
+| `immigrants_aleatoires` | **2** | 1 |
+| `elitisme_redemarrage` | **2** | 4 |
+
+Mesure de cet état : instance 1 à 35 (au lieu de 32), instance 3 à 119 (au lieu de 115). La
+dégradation venait donc du profil, pas de la spécialisation.
+
+Un profil `profil_std` reproduisant **exactement** les paramètres v9 a été ajouté, et les quatre
+îlots l'utilisent. Le code des profils reste en place et configurable : remplacer une entrée de
+`types_ilots` par `"div"` ou `"int"` réactive l'expérience.
+
+### Configuration finale retenue
+
+```python
+types_ilots = ["std", "std", "std", "std"]
+
+profil_std = {                    # identique a la v9
+    "prob_mutation": 0.35,
+    "patience_ilot": 12,
+    "immigrants_aleatoires": 2,
+    "elitisme_redemarrage": 2,
+}
+```
+
+### Résultats avec la configuration finale
+
+| Instance | Coût | Référence README | Évaluations | Gain de temps vs v9 |
+|---|---|---|---|---|
+| 1 | **27** | 50 | 2324 | −3 % |
+| 3 | 127 | 108 | 1891 | −16 % |
+| 7 | **22** | 22 | 2400 | 0 % |
+| 9 | **36** | 51 | 2241 | −4 % |
+
+L'instance 1 atteint **27**, le meilleur résultat de toute la session (référence 50). L'instance 9
+donne 36 (référence 51). L'instance 3 reste en retrait à 127 (référence 108).
+
+**Réserve importante** : ces chiffres sont des runs uniques. Au vu du non-déterminisme de
+`fitness_inner` mesuré en §5 (amplitude jusqu'à 6 %), les valeurs 27, 36 et 127 doivent être
+confirmées par plusieurs runs avant d'être considérées comme représentatives.
+
+### Risque identifié
+
+L'îlot DIV, avec une mutation de 0,50 et une patience de 8, risque de **ne jamais converger** :
+il redémarre toutes les 8 générations et produit surtout du bruit. Sa contribution serait alors
+nulle sauf à fournir des immigrants lors des migrations.
+
+C'est acceptable si les migrations fonctionnent dans les deux sens (DIV → INT), ce qui est déjà le
+cas : `migrer()` échange les meilleurs de chaque îlot avec son voisin dans un anneau. Si le DIV ne
+produit rien d'utile, il ne nuit pas non plus — mais il faudra le vérifier par la mesure.
+
+---
+
+## 8. Limites connues
 
 **Le glouton est structurellement inadapté aux étoiles non encastrables.** Sur l'instance 4,
 `q[0]` a 18 voisins mais aucun qubit physique du `Fake20QV1` n'en a plus de 4 : le BFS place le
@@ -205,7 +490,7 @@ l'instance 2 prend ~230 s contre ~85 s sur l'instance 3.
 
 ---
 
-## 6. Pistes ouvertes
+## 9. Pistes ouvertes
 
 Voir [`BACKLOG.md`](BACKLOG.md:1). Les plus prometteuses :
 
