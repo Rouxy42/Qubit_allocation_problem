@@ -1,0 +1,25 @@
+================================================================
+INSTANCE 2 (n=16, m=16) — DÉTAILS DES SOLUTIONS
+================================================================
+
+1) RECORD ABSOLU SUR L'INSTANCE 2
+----------------------------------------------------------------
+Coût record      : 59
+Mapping          : 12 11 10 9 8 7 6 5 4 3 2 1 0 15 14 13
+Algorithme       : grasp (GRASP réactif)
+Auteur           : -
+Date             : 29/11/2026 à 22h45
+Version Git      : feat/GRASP-algorithm @ 9aff3cf (dirty)
+Note benchmark   : test GRASP sur instances 1,2,3,4
+Run ID           : 2026-11-29_22h45m30
+
+2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
+----------------------------------------------------------------
+Meilleur algo global : insulaire (Score moy: 2.994 | Rang moy: 2.40 | 5/5 instances)
+Coût sur Inst 2     : 60 (moy: 65.00, std: 4.36, temps moy: 138.04s)
+Mapping              : 13 12 11 10 9 8 7 6 5 3 4 1 2 0 15 14
+Auteur               : Babilou
+Date                 : 28/11/2026 à 15h36
+Version Git          : feat/insulaire @ f438039 (dirty)
+Note benchmark       : test modele insulaire 2 iles
+Run ID               : 2026-11-28_15h36m34

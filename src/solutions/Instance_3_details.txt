@@ -1,0 +1,25 @@
+================================================================
+INSTANCE 3 (n=10, m=16) — DÉTAILS DES SOLUTIONS
+================================================================
+
+1) RECORD ABSOLU SUR L'INSTANCE 3
+----------------------------------------------------------------
+Coût record      : 105
+Mapping          : 13 12 1 11 3 6 9 4 10 5
+Algorithme       : insulaire (Insulaire 2 Iles Memetique)
+Auteur           : Babilou
+Date             : 28/11/2026 à 15h07
+Version Git      : feat/insulaire @ f438039 (dirty)
+Note benchmark   : test modele insulaire 2 iles
+Run ID           : 2026-11-28_15h07m54
+
+2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
+----------------------------------------------------------------
+Meilleur algo global : insulaire (Score moy: 2.994 | Rang moy: 2.40 | 5/5 instances)
+Coût sur Inst 3     : 117 (moy: 117.67, std: 0.58, temps moy: 26.21s)
+Mapping              : 0 3 14 2 6 11 4 9 5 10
+Auteur               : Babilou
+Date                 : 30/11/2026 à 10h26
+Version Git          : main @ 201044d (dirty)
+Note benchmark       : test modzddzddele algo du I
+Run ID               : 2026-11-30_10h26m58
