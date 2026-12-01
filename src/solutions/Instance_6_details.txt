@@ -1,0 +1,25 @@
+================================================================
+INSTANCE 6 (n=14, m=20) — DÉTAILS DES SOLUTIONS
+================================================================
+
+1) RECORD ABSOLU SUR L'INSTANCE 6
+----------------------------------------------------------------
+Coût record      : 25
+Mapping          : 18 6 13 16 3 8 7 1 10 5 19 11 2 14
+Algorithme       : memetiquev2 (Memetique Auto-Adaptatif)
+Auteur           : Babilou
+Date             : 01/12/2026 à 16h47
+Version Git      : main @ 5aac927 (clean)
+Note benchmark   : test modele alg
+Run ID           : 2026-12-01_16h47m37
+
+2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
+----------------------------------------------------------------
+Meilleur algo global : memetiquev2 (Score moy: 2.995 | Rang moy: 2.11 | 9/9 instances)
+Coût sur Inst 6     : 25 (moy: 25.00, std: 0.00, temps moy: 18.87s)
+Mapping              : 18 6 13 16 3 8 7 1 10 5 19 11 2 14
+Auteur               : Babilou
+Date                 : 01/12/2026 à 16h47
+Version Git          : main @ 5aac927 (clean)
+Note benchmark       : test modele alg
+Run ID               : 2026-12-01_16h47m37

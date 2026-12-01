@@ -1,0 +1,25 @@
+================================================================
+INSTANCE 7 (n=20, m=27) — DÉTAILS DES SOLUTIONS
+================================================================
+
+1) RECORD ABSOLU SUR L'INSTANCE 7
+----------------------------------------------------------------
+Coût record      : 25
+Mapping          : 11 14 23 16 22 19 20 24 21 17 15 10 12 7 1 4 3 5 8 9
+Algorithme       : grasp (GRASP réactif)
+Auteur           : Babilou
+Date             : 01/12/2026 à 16h47
+Version Git      : main @ 5aac927 (clean)
+Note benchmark   : test modele alg
+Run ID           : 2026-12-01_16h47m37
+
+2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
+----------------------------------------------------------------
+Meilleur algo global : memetiquev2 (Score moy: 2.995 | Rang moy: 2.11 | 9/9 instances)
+Coût sur Inst 7     : 31 (moy: 31.00, std: 0.00, temps moy: 24.95s)
+Mapping              : 14 20 1 7 12 10 3 8 2 4 5 16 11 13 25 19 22 23 18 21
+Auteur               : Babilou
+Date                 : 01/12/2026 à 16h47
+Version Git          : main @ 5aac927 (clean)
+Note benchmark       : test modele alg
+Run ID               : 2026-12-01_16h47m37

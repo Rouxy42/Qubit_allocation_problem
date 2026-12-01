@@ -4,22 +4,22 @@ INSTANCE 5 (n=12, m=20) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 5
 ----------------------------------------------------------------
-Coût record      : 311
-Mapping          : 16 10 5 0 1 15 13 12 18 17 14 11
-Algorithme       : genetique_hybride_v1 (Glouton + Ilots + VNS)
+Coût record      : 307
+Mapping          : 14 9 3 11 16 4 18 15 0 8 6 19
+Algorithme       : insulaire (Insulaire 2 Iles Memetique)
 Auteur           : Babilou
-Date             : 30/11/2026 à 09h43
-Version Git      : main @ 201044d (clean)
-Note benchmark   : test modele algo du I
-Run ID           : 2026-11-30_09h43m18
+Date             : 01/12/2026 à 16h47
+Version Git      : main @ 5aac927 (clean)
+Note benchmark   : test modele alg
+Run ID           : 2026-12-01_16h47m37
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : insulaire (Score moy: 2.994 | Rang moy: 2.40 | 5/5 instances)
-Coût sur Inst 5     : 315 (moy: 320.33, std: 7.57, temps moy: 42.11s)
-Mapping              : 1 0 6 17 5 4 3 13 14 2 19 7
+Meilleur algo global : memetiquev2 (Score moy: 2.995 | Rang moy: 2.11 | 9/9 instances)
+Coût sur Inst 5     : 322 (moy: 322.00, std: 0.00, temps moy: 36.31s)
+Mapping              : 3 7 14 6 10 8 11 2 1 16 9 15
 Auteur               : Babilou
-Date                 : 28/11/2026 à 15h07
-Version Git          : feat/insulaire @ f438039 (dirty)
-Note benchmark       : test modele insulaire 2 iles
-Run ID               : 2026-11-28_15h07m54
+Date                 : 01/12/2026 à 16h47
+Version Git          : main @ 5aac927 (clean)
+Note benchmark       : test modele alg
+Run ID               : 2026-12-01_16h47m37
