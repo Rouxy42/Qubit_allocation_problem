@@ -15,5 +15,11 @@ Run ID           : 2026-12-01_19h07m03_fusion
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 3.016 | Rang moy: 3.50 | 4/9 instances)
-(Pas encore exécuté sur l'instance 8)
+Meilleur algo global : insulaire (Score moy: 3.040 | Rang moy: 2.11 | 9/9 instances)
+Coût sur Inst 8     : 29 (moy: 34.00, std: 5.00, temps moy: 28.43s)
+Mapping              : 12 15 21 26 19 16 0 1 17 24 4 5 23 20 8 7 6 9 3 2
+Auteur               : Rouxy42
+Date                 : 01/12/2026 - fusion 9 instances
+Version Git          : feat/genetique-hybridation @ 4aacb8f (dirty)
+Note benchmark       : fusion run 1-4 et run 5-9
+Run ID               : 2026-12-01_19h07m03_fusion
