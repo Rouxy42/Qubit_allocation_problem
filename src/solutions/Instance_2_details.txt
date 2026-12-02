@@ -5,17 +5,17 @@ INSTANCE 2 (n=16, m=16) — DÉTAILS DES SOLUTIONS
 1) RECORD ABSOLU SUR L'INSTANCE 2
 ----------------------------------------------------------------
 Coût record      : 59
-Mapping          : 4 3 2 1 0 15 14 13 12 11 10 9 8 7 6 5
-Algorithme       : graspv2 (GRASP réactif v2)
+Mapping          : 13 12 11 10 9 8 7 6 5 4 3 2 1 14 15 0
+Algorithme       : grasp (GRASP réactif)
 Auteur           : kypia
-Date             : 02/12/2026 à 10h24
-Version Git      : feat/GRASP-algorithm @ 3024902 (dirty)
-Note benchmark   : GRASPv2 with all instances 3 times each
-Run ID           : 2026-12-02_10h24m36
+Date             : 01/12/2026 à 23h43
+Version Git      : main @ b45aad2 (dirty)
+Note benchmark   : GRASP and ACO with all instances 3 times each
+Run ID           : 2026-12-01_23h43m44
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : insulaire (Score moy: 3.158 | Rang moy: 2.44 | 9/9 instances)
+Meilleur algo global : insulaire (Score moy: 3.160 | Rang moy: 2.22 | 9/9 instances)
 Coût sur Inst 2     : 62 (moy: 62.67, std: 1.15, temps moy: 82.70s)
 Mapping              : 4 6 8 7 9 11 10 13 12 15 14 0 1 3 2 5
 Auteur               : Rouxy42
