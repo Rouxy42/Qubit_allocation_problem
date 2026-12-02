@@ -8,9 +8,12 @@ import time
 nom = "Recuit simule"
 nom_groupe = "GroupeC"
 
-budget         = 3000   # nombre total d'évaluations Qiskit autorisées
+budget         = 2000   # nombre total d'évaluations Qiskit autorisées
 T_finale       = 0.05   # température d'arrêt
 proba_initiale = 0.80   # fraction des dégradations acceptées au départ
+
+ITER_FACTOR  = 20   # garde-fou dur : nb max d'itérations = ITER_FACTOR * budget
+STALL_FACTOR = 10   # itérations mortes tolérées = STALL_FACTOR * budget avant arrêt
 
 memo_fitness = {}
 
@@ -74,11 +77,22 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
     if verbose:
         print(f"[{nom}] Coût initial : {best_cost}")
 
-    T = temperature_initiale(courante, c_courant, proba=_p_init)
-    restants = max(1, _budget - len(memo_fitness))
-    alpha = (_T_fin / T) ** (1.0 / restants) if T > _T_fin else 1.0
+    T0 = temperature_initiale(courante, c_courant, proba=_p_init)
+    T = T0
+    # Le refroidissement doit être indexé sur les itérations réelles, pas sur le nombre
+    # d'états inédits : sinon T s'effondre avant d'avoir consommé le budget et la chaîne
+    # se fige en revisitant toujours le même voisinage (cache qui plafonne -> boucle infinie).
+    nb_iter_max = ITER_FACTOR * _budget
+    stall_max = STALL_FACTOR * _budget
+    progress_every = max(1, nb_iter_max // 10)
+    alpha = (_T_fin / T0) ** (1.0 / nb_iter_max) if T0 > _T_fin else 1.0
 
-    while len(memo_fitness) < _budget:
+    stall = 0  # itérations consécutives sans nouvel état découvert
+    for step in range(nb_iter_max):
+        if len(memo_fitness) >= _budget:
+            break
+
+        avant = len(memo_fitness)
         candidat = voisin(courante)
         c_candidat = evaluer(candidat)
         delta = c_candidat - c_courant
@@ -92,6 +106,21 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
                           f"({len(memo_fitness)} évals, T={T:.4f}, {time.time()-debut:.1f}s)")
 
         T = max(T * alpha, 1e-9)
+
+        # Anti-gel : si le cache n'avance plus, la chaîne tourne dans un voisinage épuisé.
+        if len(memo_fitness) == avant:
+            stall += 1
+            if stall >= stall_max:
+                if verbose:
+                    print(f"[{nom}] Arrêt sur stagnation : {len(memo_fitness)}/{_budget} évals, "
+                          f"T={T:.6f}, {time.time()-debut:.1f}s")
+                break
+        else:
+            stall = 0
+
+        if verbose and (step + 1) % progress_every == 0:
+            print(f"[{nom}] iter {step + 1}/{nb_iter_max} | évals {len(memo_fitness)}/{_budget} | "
+                  f"T={T:.6f} | {time.time()-debut:.1f}s", flush=True)
 
     duree = time.time() - debut
     return nom, best_mapping, best_cost, duree, len(memo_fitness)
