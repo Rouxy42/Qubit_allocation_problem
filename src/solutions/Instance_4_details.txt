@@ -1,0 +1,25 @@
+================================================================
+INSTANCE 4 (n=19, m=20) — DÉTAILS DES SOLUTIONS
+================================================================
+
+1) RECORD ABSOLU SUR L'INSTANCE 4
+----------------------------------------------------------------
+Coût record      : 29
+Mapping          : 12 7 11 8 13 16 18 9 0 14 15 2 17 10 5 3 1 4 19
+Algorithme       : memetique (Algo memetique )
+Auteur           : -
+Date             : 27/11/2026 à 11h56
+Version Git      : feat/benchmark @ b26a385 (dirty)
+Note benchmark   : test croisement
+Run ID           : 2026-11-27_11h56m28
+
+2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
+----------------------------------------------------------------
+Meilleur algo global : insulaire (Score moy: 3.040 | Rang moy: 2.11 | 9/9 instances)
+Coût sur Inst 4     : 31 (moy: 33.33, std: 2.52, temps moy: 9.12s)
+Mapping              : 7 12 6 9 14 3 15 13 5 16 2 11 0 4 1 8 18 10 19
+Auteur               : Rouxy42
+Date                 : 01/12/2026 - fusion 9 instances
+Version Git          : feat/genetique-hybridation @ 4aacb8f (dirty)
+Note benchmark       : fusion run 1-4 et run 5-9
+Run ID               : 2026-12-01_19h07m03_fusion
