@@ -5,21 +5,21 @@ INSTANCE 6 (n=14, m=20) — DÉTAILS DES SOLUTIONS
 1) RECORD ABSOLU SUR L'INSTANCE 6
 ----------------------------------------------------------------
 Coût record      : 25
-Mapping          : 18 6 11 14 9 8 3 13 10 5 15 17 7 12
-Algorithme       : insulaire (Insulaire 2 Iles Memetique)
+Mapping          : 6 16 2 1 13 18 17 14 12 11 8 5 15 3
+Algorithme       : hybride_ag_vns_v1 (AG + VNS tabou)
 Auteur           : Rouxy42
-Date             : 01/12/2026 - fusion 9 instances
-Version Git      : feat/genetique-hybridation @ 4aacb8f (dirty)
-Note benchmark   : fusion run 1-4 et run 5-9
-Run ID           : 2026-12-01_19h07m03_fusion
+Date             : 03/12/2026 à 18h38
+Version Git      : feat/low-qiskit-hybridation @ 2f502bc (dirty)
+Note benchmark   : hybride_ag_vns_v1 v1
+Run ID           : 2026-12-03_18h38m04
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : insulaire (Score moy: 3.160 | Rang moy: 2.22 | 9/9 instances)
-Coût sur Inst 6     : 25 (moy: 28.67, std: 3.21, temps moy: 18.21s)
-Mapping              : 18 6 11 14 9 8 3 13 10 5 15 17 7 12
+Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.031 | Rang moy: 3.22 | 9/9 instances)
+Coût sur Inst 6     : 25 (moy: 25.00, std: 0.00, temps moy: 15.96s)
+Mapping              : 6 16 2 1 13 18 17 14 12 11 8 5 15 3
 Auteur               : Rouxy42
-Date                 : 01/12/2026 - fusion 9 instances
-Version Git          : feat/genetique-hybridation @ 4aacb8f (dirty)
-Note benchmark       : fusion run 1-4 et run 5-9
-Run ID               : 2026-12-01_19h07m03_fusion
+Date                 : 03/12/2026 à 18h38
+Version Git          : feat/low-qiskit-hybridation @ 2f502bc (dirty)
+Note benchmark       : hybride_ag_vns_v1 v1
+Run ID               : 2026-12-03_18h38m04
