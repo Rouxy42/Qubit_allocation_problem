@@ -86,3 +86,86 @@ assumés pour préserver la comparabilité.
 | 10 | Voisinage guidé par la structure | Resté black-box par choix. | Privilégier les swaps entre qubits physiquement adjacents dans `backend`. |
 | 11 | H5 — GA + ACO | [`StudentCode.py`](src/StudentCode.py:49) appelle `run("aco")`, aucun module présent. | Fournir le module ACO puis hybrider (phéromones ⇄ population). |
 | 12 | Budget pondéré par le coût du circuit | Budget uniforme de 2400 évals retenu, d'où des durées variant d'un facteur ~3 (230 s sur l'instance 2 contre 85 s sur l'instance 3). | Pondérer les évals par le nombre de portes à 2 qubits mesuré au démarrage, ou passer à un budget en temps, si les durées deviennent bloquantes. |
+
+## Reportés depuis le plan `hybride_ag_vns_v1`
+
+Voir [`plans/hybride_ag_vns_v1_plan.md`](plans/hybride_ag_vns_v1_plan.md:1) §6.
+
+| # | Item | Contexte | Option recommandée |
+|---|------|----------|--------------------|
+| 13 | Cache canonique par symétries du circuit | Les circuits réels sont rarement symétriques ; un cache canonique risque des collisions logiques. | Ne pas implémenter, le gain attendu ne couvre pas le risque. |
+| 14 | Cache LRU du proxy niveau 1 | Le pool de racines ne génère que ~16 appels de niveau 1. | Inutile ; réévaluer seulement si le screening est étendu. |
+| 15 | Path-relinking entre finalistes | Complément naturel de la sélection par bassin, écarté pour mesurer les briques une à une. | Tester après stabilisation de `hybride_ag_vns_v1`. |
+| 16 | Parallélisation multi-processus des évaluations | Qiskit est coûteux en mémoire et non trivial à paralléliser. | Explorer uniquement si le temps mural devient bloquant. |
+| 17 | Classifieur de profil appris | Le profil actuel repose sur des règles relatives, sans apprentissage. | Modèle appris uniquement avec un holdout séparé. |
+| 18 | Moyenne de 3 mesures sur toute la recherche | Fiabiliserait les comparaisons mais triplerait le coût. | Réservé à la vérification des finalistes. |
+
+## Mesures de l'implémentation `hybride_ag_vns_v1`
+
+Voir [`plans/hybride_ag_vns_v1_plan.md`](plans/hybride_ag_vns_v1_plan.md:1) §7.
+
+- **Le bruit de fitness est plus fort que documenté** : sur l'instance 3, un même mapping donne
+  `[113, 133, 133]` (18 % d'écart). Un record isolé n'est pas un résultat ; la médiane de 3 mesures
+  sur les finalistes est indispensable.
+- **La réserve de budget doit rester à 340 évals** : sur l'instance 3, le record tombe à 688 évals
+  sur 700, donc pendant le polissage final, pas pendant l'exploration.
+- **Chaîne synthétique 20q (n=16)** : le pool glouton atteint déjà 45, record à 569 évals sans
+  amélioration ultérieure. Cohérent avec les instances 7 et 9 ; le VNS ne sert à rien sur ces
+  structures, mais ne les dégrade pas.
+- **Instance 4 à 1200 évals** : 35 vérifié, record 33. Comparable à la référence (35) mais au-dessus
+  du GRASP v1 (31) : à confirmer sur la campagne complète à 2400 évals.
+- **Diagnostic holdout 16q (1 seed, 800 évals)** : gain sur 8 circuits sur 10 face au pool glouton,
+  jusqu'à +23 sur `hub_16q_n13` ; les deux chaînes atteignent leur résultat en 4 évaluations.
+  Fichier : `src/benchmark/runs/diag_holdout_16q.csv`, détails dans le plan §8.
+- **Biais de sélection des minima** : sur `qft`, record en cache 71 contre 82 en médiane vérifiée
+  (6 à 15 % d'écart sur les circuits denses). Ne jamais rapporter un record isolé.
+- **Budget 800 contraignant sur `hub_16q_n10`** : record à l'évaluation 788 sur 797. Le budget
+  officiel de 2400 devrait encore progresser ; ne pas conclure depuis un budget réduit.
+- **Arrêt anticipé + arrêt sur convergence (instance 2)** : 2396 évals / 218 s avant, 1028 à 1124
+  évals / 97 à 106 s après, toujours 59. Détails dans le plan §9.
+- **Gain résiduel** : un finaliste qui démarre au record dépense quand même ~110 évals, et le
+  polissage repart du même optimum. Une règle conditionnelle (ne pas polir si aucune amélioration
+  récente) reste à tester sur 5 seeds.
+- **Patience VNS non validée sur les circuits denses** : `PATIENCE_VNS_MIN = 100` et
+  `PATIENCE_VNS_RATIO = 0.25` sont calibrés sur l'instance 2 uniquement. À vérifier sur 3, 6, 8 et
+  sur les holdouts `qft`.
+- **v2 : tout progrès compte + recyclage du budget** (1 seed, 2400 évals) : instance 4 passe de
+  32-34 à **30** (record 29), instance 2 reste à 59 pour 1558 évals (~146 s), instance 9 reste à
+  39 en record et 42 en médiane malgré une reprise de 201 évals. Détails dans le plan §10.
+- **Le minimum d'une série bruitée n'est pas un résultat** : instance 3, record 108 mais médiane
+  de 5 mesures à 123 (14 % d'écart). `REPETITIONS_VERIF = 5` désormais.
+- **Reprise forcée coûteuse sur circuits lents** : instance 2 passe de ~77 s à ~146 s. La première
+  reprise est bornée à 300 évals ; à ajuster si le temps mural devient bloquant.
+- **AG renforcé, instance 1 (3 seeds, 2400 évals)** : croisement protégeant le gène le plus
+  critique + intensification lamarckienne toutes les 10 générations → 33 / 32 / 35 (médiane 33,
+  IQR 3), contre 32 / 38 / 34 rapportés (médiane 34). Les records internes descendent à 27, 30 et
+  33, mais ne se reproduisent pas en médiane de 5 mesures.
+- **Échec de la variante « tout le pool évalué + éducation toutes les 6 générations »** : 30 / 34 /
+  39 (médiane 34, IQR 9), soit pas de gain et une dispersion accrue. `FREQ_EDUCATION` remis à 10 ;
+  l'évaluation réelle de tout le pool est conservée car son coût est négligeable.
+- **Cause racine identifiée sur l'instance 1** : le meilleur coût du pool plafonne à 47 alors que la
+  v9 obtenait 41. Le goulot est donc **l'encastrement glouton**, pas les opérateurs de l'AG.
+- **Chemin mort confirmé** : les variantes bruitées du pool ne sont générées que si
+  `len(pool) < nb_pool`, or les racines remplissent toujours le pool. Elles ne sont donc jamais
+  produites.
+
+## Retour à la v1 (décision)
+
+- Les options 1 et 2 (compter tout progrès, recyclage du budget) et les expériences AG (croisement
+  protégé, éducation lamarckienne, évaluation intégrale du pool) sont **annulées**. Retour aux
+  réglages initiaux : `PATIENCE_GEN = 12`, patience VNS 100/0,25, 3 mesures de vérification,
+  screening niveau 1 du pool, croisement OX standard.
+- Vérification après retour : instance 6 → **25** en **1022 évaluations** et **17,9 s**, conforme
+  aux mesures d'origine.
+- **Question ouverte, bloquante pour la suite** : le classifieur de profil (`chaine`, `hub`,
+  `dense`) exploite des features du circuit pour choisir l'ordre des racines et les stratégies de
+  construction. Le PDF de l'énoncé ne l'interdit pas (seules contraintes : ne pas modifier
+  `source.py`, ne toucher qu'à `instance_num` dans StudentCode, Qiskit 1.2.4). Conservé.
+- **Mutations guidées + plafond AG à 300 évals + sélection par moyenne** : l'AG passe de 0 point de
+  gain en 332 évals à 2-3 points en 306 (45 → 42). Instance 1 : 31 vérifié (30 observé, meilleur
+  connu GRASP 31) en 1 073 évals / 14,6 s, contre 1 360 / 18,0 s avant. Instance 9 : 36, égal au
+  meilleur connu, contre 42 avant. Instance 3 : 118 (record 114) contre 120-134 avant.
+- **Régression assumée** : instance 4 à 34 alors qu'une version à budget plus large atteignait 30.
+  Le plafond de 300 évals pour l'AG réduit l'exploration sur les circuits denses.
+- **Écriture du fichier de rendu** : l'énoncé exige `GroupeC_Challenge_<instance>.txt` contenant
+  `mapping coût` à la fin de l'exécution ; le script ne l'écrit pas encore. À implémenter.
