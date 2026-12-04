@@ -4,22 +4,22 @@ INSTANCE 4 (n=19, m=20) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 4
 ----------------------------------------------------------------
-Coût record      : 29
-Mapping          : 12 7 11 8 13 16 18 9 0 14 15 2 17 10 5 3 1 4 19
-Algorithme       : memetique (Algo memetique )
-Auteur           : -
-Date             : 27/11/2026 à 11h56
-Version Git      : feat/benchmark @ b26a385 (dirty)
-Note benchmark   : test croisement
-Run ID           : 2026-11-27_11h56m28
+Coût record      : 28
+Mapping          : 11 12 10 16 7 14 3 1 8 13 6 19 2 15 5 9 17 0 4
+Algorithme       : insulairev4 (Insulaire v4)
+Auteur           : Babilou
+Date             : 03/12/2026 à 15h32
+Version Git      : feat/insulaire-v4 @ 214dc75 (dirty)
+Note benchmark   : test insulairev4
+Run ID           : 2026-12-03_15h32m18
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.031 | Rang moy: 3.22 | 9/9 instances)
-Coût sur Inst 4     : 31 (moy: 32.00, std: 1.00, temps moy: 11.25s)
-Mapping              : 18 13 19 17 12 14 16 7 11 6 9 10 3 5 8 1 15 4 0
-Auteur               : Rouxy42
-Date                 : 03/12/2026 à 18h38
-Version Git          : feat/low-qiskit-hybridation @ 2f502bc (dirty)
-Note benchmark       : hybride_ag_vns_v1 v1
-Run ID               : 2026-12-03_18h38m04
+Meilleur algo global : insulaire_mp (Score moy: 2.902 | Rang moy: 2.00 | 9/9 instances)
+Coût sur Inst 4     : 29 (moy: 29.00, std: 0.00, temps moy: 8.13s)
+Mapping              : 7 6 8 12 5 3 10 19 11 1 18 16 2 13 17 0 14 4 15
+Auteur               : Babilou
+Date                 : 04/12/2026 à 15h22
+Version Git          : feat/insulaire-glouton @ 5e1a6e2 (dirty)
+Note benchmark       : test insulairev5
+Run ID               : 2026-12-04_15h22m41

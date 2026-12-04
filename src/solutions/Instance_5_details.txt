@@ -4,22 +4,22 @@ INSTANCE 5 (n=12, m=20) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 5
 ----------------------------------------------------------------
-Coût record      : 307
-Mapping          : 14 9 3 11 16 4 18 15 0 8 6 19
-Algorithme       : insulaire (Insulaire 2 Iles Memetique)
+Coût record      : 300
+Mapping          : 3 8 6 19 1 12 0 18 14 7 17 16
+Algorithme       : insulairev3 (Insulaire v3)
 Auteur           : Babilou
-Date             : 01/12/2026 à 16h47
-Version Git      : main @ 5aac927 (clean)
-Note benchmark   : test modele alg
-Run ID           : 2026-12-01_16h47m37
+Date             : 03/12/2026 à 15h20
+Version Git      : insulairev3 @ 2f502bc (dirty)
+Note benchmark   : benchmark final insulairev3
+Run ID           : 2026-12-03_15h20m16
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.031 | Rang moy: 3.22 | 9/9 instances)
-Coût sur Inst 5     : 319 (moy: 324.33, std: 7.57, temps moy: 65.87s)
-Mapping              : 8 7 11 13 18 15 19 6 10 12 16 17
-Auteur               : Rouxy42
-Date                 : 03/12/2026 à 18h38
-Version Git          : feat/low-qiskit-hybridation @ 2f502bc (dirty)
-Note benchmark       : hybride_ag_vns_v1 v1
-Run ID               : 2026-12-03_18h38m04
+Meilleur algo global : insulaire_mp (Score moy: 2.902 | Rang moy: 2.00 | 9/9 instances)
+Coût sur Inst 5     : 309 (moy: 311.00, std: 2.00, temps moy: 43.36s)
+Mapping              : 11 16 15 3 9 14 8 13 4 12 17 18
+Auteur               : Babilou
+Date                 : 04/12/2026 à 15h22
+Version Git          : feat/insulaire-glouton @ 5e1a6e2 (dirty)
+Note benchmark       : test insulairev5
+Run ID               : 2026-12-04_15h22m41
