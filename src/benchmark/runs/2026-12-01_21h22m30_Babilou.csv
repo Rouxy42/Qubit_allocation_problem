@@ -1,0 +1,2 @@
+run_id,timestamp_iso,timestamp_label,auteur,git_branch,git_commit,git_dirty,note,nb_runs,instance,n,m,algo,nom_affiche,cout_min,cout_moy,cout_max,cout_std,temps_moy,temps_min,temps_max,evals_moy,meilleur_mapping
+2026-12-01_21h22m30,2026-12-01T21:22:30,01/12/2026 à 21h22,Babilou,feat/simulated-annealing,d14803d,clean,test modele alg,1,1,12,16,simulated_annealing,Recuit simule,31,31.0,31,0.0,44.63266682624817,44.63266682624817,44.63266682624817,3000.0,10 1 3 6 2 15 12 7 9 0 4 11

@@ -15,7 +15,7 @@ Run ID           : 2026-12-01_23h43m44
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : insulaire (Score moy: 3.158 | Rang moy: 2.33 | 9/9 instances)
+Meilleur algo global : insulaire (Score moy: 3.160 | Rang moy: 2.22 | 9/9 instances)
 Coût sur Inst 7     : 25 (moy: 36.00, std: 9.64, temps moy: 22.08s)
 Mapping              : 9 1 16 8 25 24 19 11 22 23 21 7 17 15 13 10 4 3 2 5
 Auteur               : Rouxy42
