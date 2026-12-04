@@ -148,6 +148,40 @@ def _noter_record(cout, mapping=None):
             _mapping_record = list(mapping)
 
 
+# ==============================================================================
+# COMPACT DISPLAY
+# ==============================================================================
+def _nombre(valeur):
+    """Thousands separator that stays readable in a terminal."""
+    return f"{int(valeur):,}".replace(",", " ")
+
+
+def _nom_instance():
+    """Instance number when the caller provides it, otherwise a generic label."""
+    module_main = sys.modules.get("__main__")
+    numero = getattr(module_main, "instance_num", None)
+    return f"Instance {numero}" if numero is not None else "Instance"
+
+
+def _afficher_titre(lignes):
+    """Draw a small box around the header lines."""
+    largeur = max(len(ligne) for ligne in lignes) + 4
+    print(f"\n╭{'─' * largeur}╮")
+    for ligne in lignes:
+        print(f"│  {ligne:<{largeur - 2}}│")
+    print(f"╰{'─' * largeur}╯")
+
+
+def _afficher_phase(label, texte):
+    """One aligned line per phase, no internal detail."""
+    print(f"  {label:<9} {texte}")
+
+
+def _raison_courte(raison):
+    """Keep the stop cause, drop the measured counters."""
+    return raison.split(" (")[0]
+
+
 def _transpiler(mapping, optimization_level):
     """Transpile the circuit with a fixed initial layout at a given level."""
     registre = circuit.qregs[0]
@@ -712,12 +746,7 @@ def ag_exploration(analyse, elites_initiaux):
         arret = f"limite de {MAX_GENERATIONS} generations"
     else:
         arret = f"stagnation ({stagnation} generations sans gain >= {DELTA_BRUIT})"
-    if VERBOSE:
-        print(
-            f"[AG] {generation} generations, {nb_evaluations() - debut} evaluations | "
-            f"meilleur {meilleur_cout} | arret : {arret}"
-        )
-    return population, scores, bassins, arret
+    return population, scores, bassins, arret, generation
 
 
 # ==============================================================================
@@ -1016,17 +1045,12 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
     analyse = analyser_structure(circuit, backend, n, m)
     analyse["profil"] = classifier_profil(analyse)
     profil = analyse["profil"]
-    f = analyse["features"]
     if VERBOSE:
-        print(f"\n=== {nom} | n={n} virtuels, m={m} physiques ===")
-        print(
-            f"[Analyse] {f['nb_portes_2q']} portes a 2 qubits, "
-            f"{f['nb_couches']} couches paralleles, "
-            f"{f['nb_aretes_v']} aretes distinctes"
-        )
-        print(
-            f"          degre max : virtuel {f['deg_max_v']}, "
-            f"physique {f['deg_max_p']} | profil detecte : {profil}"
+        _afficher_titre(
+            [
+                nom,
+                f"{_nom_instance()} · structure {profil} · n={n} → m={m}",
+            ]
         )
 
     # --- 2. Root pool ------------------------------------------------------
@@ -1037,20 +1061,27 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
     if elites_pool:
         _noter_record(cout_pool, elites_pool[0])
     if VERBOSE:
-        print(
-            f"[Pool] {len(pool)} encastrements generes, "
-            f"{_compteur_niveau1} appels niveau 1, "
-            f"{len(elites_pool)} evaluations reelles"
+        _afficher_phase(
+            "Pool",
+            f"{len(pool)} encastrements · {_nombre(evals_pool)} évals · "
+            f"départ {cout_pool}",
         )
-        if cout_pool is not None:
-            print(f"       meilleur depart : {cout_pool}")
 
     # --- 3. Exploration ----------------------------------------------------
-    population, scores, bassins, arret_ag = ag_exploration(analyse, elites_pool)
+    population, scores, bassins, arret_ag, generation = ag_exploration(
+        analyse, elites_pool
+    )
     evals_ag = nb_evaluations() - evals_pool
     if scores:
         idx_record = min(range(len(scores)), key=lambda i: scores[i])
         _noter_record(scores[idx_record], population[idx_record])
+    if VERBOSE:
+        _afficher_phase(
+            "AG",
+            f"{generation} gén. · {_nombre(evals_ag)} évals · "
+            f"{cout_pool} → {min(scores) if scores else cout_pool} · "
+            f"arrêt {_raison_courte(arret_ag)}",
+        )
 
     # --- 4. Finalists ------------------------------------------------------
     finalistes = selectionner_finalistes(population, scores, bassins, analyse)
@@ -1063,10 +1094,7 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
 
     if VERBOSE and finalistes:
         departs = " / ".join(str(evaluer(c)) for c in finalistes)
-        print(
-            f"[Finalistes] {len(finalistes)} bassins retenus (couts {departs}), "
-            f"budget {budget_final} par passage"
-        )
+        _afficher_phase("VNS", f"{len(finalistes)} bassins : {departs}")
 
     resultats = []
     finalistes_convergents = False
@@ -1078,17 +1106,19 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
         resultats.append((cout, ind))
         _noter_record(cout, ind)
         if VERBOSE:
-            print(
-                f"[Finaliste {rang}] {cout_depart} -> {cout} | "
-                f"{evals_finaliste} evaluations | arret : {raison}"
+            _afficher_phase(
+                "",
+                f"#{rang}   {cout_depart:>3} → {cout:<3} "
+                f"{_nombre(evals_finaliste):>5} évals · {_raison_courte(raison)}",
             )
         # Basins converged: another finalist reached the same cost, stop paying
         if any(cout == cout_precedent for cout_precedent, _ in resultats[:-1]):
             finalistes_convergents = True
             if VERBOSE:
-                print(
-                    f"[Finalistes] convergence sur le cout {cout} : "
-                    f"{len(finalistes) - rang} finaliste(s) non evalue(s)"
+                _afficher_phase(
+                    "",
+                    f"#{rang + 1}-{len(finalistes)} convergence sur {cout} · "
+                    f"non exécuté(s)",
                 )
             break
     resultats.sort(key=lambda x: x[0])
@@ -1106,9 +1136,11 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
         evals_polissage = nb_evaluations() - debut_polissage
         _noter_record(cout_final, ind_final)
         if VERBOSE:
-            print(
-                f"[VNS finale] {cout_m} -> {cout_final} | "
-                f"{evals_polissage} evaluations | arret : {arret_polissage}"
+            _afficher_phase(
+                "",
+                f"polissage {cout_m} → {cout_final}   "
+                f"{_nombre(evals_polissage)} évals · "
+                f"{_raison_courte(arret_polissage)}",
             )
     else:
         ind_final, cout_final = list(range(n)), evaluer(list(range(n)))
@@ -1131,11 +1163,14 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
     else:
         best_cost, best_min, best_mapping = cout_final, cout_final, ind_final
     if VERBOSE:
-        details = " ; ".join(
-            f"moyenne {moyenne:.1f} sur {valeurs}"
-            for moyenne, _, _, valeurs in verifications
-        )
-        print(f"[Verification] cout retenu {best_cost} | {details}")
+        if verifications:
+            _afficher_phase(
+                "Vérif.",
+                f"moyenne {REPETITIONS_VERIF} mesures · "
+                f"{moyenne_retenue:.1f} → {best_cost} retenu",
+            )
+        else:
+            _afficher_phase("Vérif.", "aucune mesure disponible")
 
     dernieres_metriques.update(
         {
@@ -1162,15 +1197,14 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
     duree = time.perf_counter() - debut
     if VERBOSE:
         par_evaluation = duree / max(1, nb_evaluations())
-        print(
-            f"[Total] {nb_evaluations()} evaluations niveau 3 | "
-            f"{_compteur_niveau1} niveau 1 | {duree:.1f}s | "
-            f"{par_evaluation:.3f}s par evaluation"
+        _afficher_phase(
+            "Total",
+            f"{_nombre(nb_evaluations())} évals · {duree:.1f} s · "
+            f"{par_evaluation:.3f} s/éval",
         )
-        print(
-            f"        repartition : pool {evals_pool}, AG {evals_ag}, "
-            f"finalistes {evals_finalistes}, polissage {evals_polissage}, "
-            f"verification {evals_verification}"
+        _afficher_phase(
+            "",
+            f"pool {evals_pool} · AG {evals_ag} · VNS {evals_finalistes} · "
+            f"polissage {evals_polissage} · vérif {evals_verification}",
         )
-        print(f"        cout verifie : {best_cost} (min observe {best_min})")
     return nom, best_mapping, best_cost, duree, nb_evaluations()
