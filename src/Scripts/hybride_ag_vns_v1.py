@@ -1114,13 +1114,14 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None,
         # Basins converged: another finalist reached the same cost, stop paying
         if any(cout == cout_precedent for cout_precedent, _ in resultats[:-1]):
             finalistes_convergents = True
-            if VERBOSE:
+            if VERBOSE and rang < len(finalistes):
                 _afficher_phase(
                     "",
                     f"#{rang + 1}-{len(finalistes)} convergence sur {cout} · "
                     f"non exécuté(s)",
                 )
             break
+
     resultats.sort(key=lambda x: x[0])
     evals_finalistes = nb_evaluations() - evals_pool - evals_ag
 

@@ -451,3 +451,43 @@ compte.
 **Risque assumé** : l'instance 4 est à 34 alors qu'une version antérieure avait atteint 30 avec un
 budget plus large. Le plafond de 300 évaluations pour l'AG réduit l'exploration sur les circuits
 denses, c'est le prix du gain de temps.
+
+---
+
+## 12. Multiprocessing des finalistes : tentative et abandon
+
+### Ce qui a été tenté
+
+Un `multiprocessing.Pool` en contexte `fork`, trois workers, un par finaliste, avec cache hérité et
+compteur d'évaluations isolé par processus, puis fusion du cache et du compteur dans le parent. Le
+budget par finaliste restait inchangé, donc le plafond global de 2400 était respecté.
+
+### Symptôme
+
+L'exécution s'arrête juste après l'affichage « 3 bassins en parallèle · 3 processus », puis plus
+rien. Les processus restent bloqués et doivent être tués (`pkill -f StudentCode.py`). Le `try/except`
+de repli ne se déclenche pas : le blocage survient à l'intérieur du `Pool`, pas au pickling.
+
+### Cause
+
+`fork` d'un processus qui a déjà chargé Qiskit et ses bibliothèques de calcul : les fils d'exécution
+internes (OpenBLAS, NumPy) peuvent laisser des verrous hérités, et l'enfant se bloque dessus. Python
+3.12+ déconseille d'ailleurs `fork` dans un processus multi-threadé, et macOS est la plateforme la
+plus exposée. Le contexte `spawn` n'est pas une issue : `StudentCode.py` n'a pas de garde
+`if __name__ == "__main__":`, donc chaque enfant rejouerait tout le script, y compris le lancement
+de l'algorithme, et on obtiendrait une arborescence de processus infinie.
+
+### Décision
+
+Retour intégral au mode séquentiel : import, constantes, worker et branche parallèle supprimés.
+Vérification après retour : instance 1 terminée en 15,9 s et 1178 évaluations, aucun blocage.
+
+Pour retenter un jour, il faudrait deux conditions : une garde `if __name__ == "__main__":` dans
+`StudentCode.py`, et un contexte `spawn` avec reconstruction de l'instance dans un initialiseur de
+worker (`instance_selector`), au prix de 2 à 4 s d'import Qiskit par worker. La parallélisation
+externe des runs reste la voie sûre et sans effet sur le résultat d'un run.
+
+### Correction d'affichage associée
+
+Quand le dernier bassin convergé, la ligne affichait « #4-3 convergence » : elle n'est maintenant
+imprimée que s'il reste effectivement des finalistes non exécutés.
