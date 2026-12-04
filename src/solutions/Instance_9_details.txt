@@ -15,7 +15,7 @@ Run ID           : 2026-12-01_19h07m03_fusion
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : hybride_ag_vns_v2 (Score moy: 2.866 | Rang moy: 1.56 | 9/9 instances)
+Meilleur algo global : hybride_ag_vns_v2 (Score moy: 2.881 | Rang moy: 1.78 | 9/9 instances)
 Coût sur Inst 9     : 33 (moy: 34.67, std: 1.53, temps moy: 6.08s)
 Mapping              : 13 20 17 6 0 2 3 5 8 14 11 25 22 16 19 24 23 21 18 15 12 10 7 4 1
 Auteur               : Rouxy42
