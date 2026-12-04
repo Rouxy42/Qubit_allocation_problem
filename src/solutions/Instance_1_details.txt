@@ -15,11 +15,11 @@ Run ID           : 2026-12-01_17h57m02
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 3.059 | Rang moy: 2.11 | 9/9 instances)
-Coût sur Inst 1     : 32 (moy: 33.67, std: 1.53, temps moy: 12.01s)
-Mapping              : 9 11 15 12 10 14 6 1 7 2 3 4
-Auteur               : Babilou
-Date                 : 28/11/2026 à 14h43
-Version Git          : feat/memetique-v2 @ e891552 (dirty)
-Note benchmark       : memetiquev2 recalibre
-Run ID               : 2026-11-28_14h43m02
+Meilleur algo global : insulaire (Score moy: 3.158 | Rang moy: 2.33 | 9/9 instances)
+Coût sur Inst 1     : 32 (moy: 33.00, std: 1.00, temps moy: 9.05s)
+Mapping              : 12 6 4 1 9 14 8 13 2 7 11 3
+Auteur               : Rouxy42
+Date                 : 01/12/2026 - fusion 9 instances
+Version Git          : feat/genetique-hybridation @ 4aacb8f (dirty)
+Note benchmark       : fusion run 1-4 et run 5-9
+Run ID               : 2026-12-01_19h07m03_fusion
