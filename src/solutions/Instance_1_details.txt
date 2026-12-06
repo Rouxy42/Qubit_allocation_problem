@@ -4,18 +4,18 @@ INSTANCE 1 (n=12, m=16) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 1
 ----------------------------------------------------------------
-Coût record      : 28
-Mapping          : 2 12 4 0 5 13 1 14 6 10 11 3
-Algorithme       : tabou (Recherche Tabou)
-Auteur           : Murat Aydin
-Date             : 01/12/2026 à 17h57
-Version Git      : feat/tabou-algorithm @ 18b7ce5 (clean)
-Note benchmark   : Tabou init gloutonne (instances 1-9)
-Run ID           : 2026-12-01_17h57m02
+Coût record      : 27
+Mapping          : 2 6 4 13 7 10 8 15 5 0 11 3
+Algorithme       : insulairev4 (Insulaire v4)
+Auteur           : Babilou
+Date             : 03/12/2026 à 15h32
+Version Git      : feat/insulaire-v4 @ 214dc75 (dirty)
+Note benchmark   : test insulairev4
+Run ID           : 2026-12-03_15h32m18
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.031 | Rang moy: 3.22 | 9/9 instances)
+Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.057 | Rang moy: 5.22 | 9/9 instances)
 Coût sur Inst 1     : 37 (moy: 38.00, std: 1.73, temps moy: 14.57s)
 Mapping              : 2 1 15 4 14 10 11 0 12 5 3 13
 Auteur               : Rouxy42

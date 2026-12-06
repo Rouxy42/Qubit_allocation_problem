@@ -4,18 +4,18 @@ INSTANCE 4 (n=19, m=20) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 4
 ----------------------------------------------------------------
-Coût record      : 29
-Mapping          : 12 7 11 8 13 16 18 9 0 14 15 2 17 10 5 3 1 4 19
-Algorithme       : memetique (Algo memetique )
-Auteur           : -
-Date             : 27/11/2026 à 11h56
-Version Git      : feat/benchmark @ b26a385 (dirty)
-Note benchmark   : test croisement
-Run ID           : 2026-11-27_11h56m28
+Coût record      : 28
+Mapping          : 13 12 18 14 7 10 0 4 17 6 8 11 9 1 19 2 15 3 5
+Algorithme       : insulaire_boosted (Insulaire 8 Iles Turbo + Glouton + VNS)
+Auteur           : kypia
+Date             : 04/12/2026 à 15h40
+Version Git      : insulaire_boosted @ 43ad2d2 (dirty)
+Note benchmark   : ACOv2 with all instances 5 times each
+Run ID           : 2026-12-04_15h40m40
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.031 | Rang moy: 3.22 | 9/9 instances)
+Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.057 | Rang moy: 5.22 | 9/9 instances)
 Coût sur Inst 4     : 31 (moy: 32.00, std: 1.00, temps moy: 11.25s)
 Mapping              : 18 13 19 17 12 14 16 7 11 6 9 10 3 5 8 1 15 4 0
 Auteur               : Rouxy42
