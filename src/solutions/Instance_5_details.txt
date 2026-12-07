@@ -15,11 +15,11 @@ Run ID           : 2026-12-03_15h20m16
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : hybride_ag_vns_v1 (Score moy: 3.057 | Rang moy: 5.22 | 9/9 instances)
-Coût sur Inst 5     : 319 (moy: 324.33, std: 7.57, temps moy: 65.87s)
-Mapping              : 8 7 11 13 18 15 19 6 10 12 16 17
-Auteur               : Rouxy42
-Date                 : 03/12/2026 à 18h38
-Version Git          : feat/low-qiskit-hybridation @ 2f502bc (dirty)
-Note benchmark       : hybride_ag_vns_v1 v1
-Run ID               : 2026-12-03_18h38m04
+Meilleur algo global : insulaire_mix (Score moy: 2.924 | Rang moy: 1.67 | 9/9 instances)
+Coût sur Inst 5     : 307 (moy: 312.00, std: 4.36, temps moy: 26.51s)
+Mapping              : 9 8 16 1 18 0 11 4 2 12 6 7
+Auteur               : Babilou
+Date                 : 06/12/2026 à 11h56
+Version Git          : feat/insulaire_mp @ ad94d58 (dirty)
+Note benchmark       : test insulairmultiprocessing
+Run ID               : 2026-12-06_11h56m06
