@@ -43,14 +43,33 @@ backend,circuit,n,m = instance_selector(instance_num)
 
 from Scripts import *
 
+# Meilleures solutions connues (README)
+BEST_KNOWN = {1: 50, 2: 59, 3: 108, 4: 35, 5: 323, 6: 25, 7: 22, 8: 17, 9: 51}
+nom_groupe = "GroupeC"
 
+# --- Méthode à tester : "local_search" ou "simulated_annealing" ou "aco" ---
+methode = "simulated_annealing"
 
 print(f"=== Instance {instance_num} (n={n}, m={m}) ===")
-nom, best_mapping, best_cost, duree, nb_evals = run("grasp")
-print(f"\n[{nom}] Instance {instance_num} terminée en {duree:.2f}s")
-print(f"Évaluations Qiskit réelles : {nb_evals}")
-print(f"Meilleure association : {best_mapping}")
-print(f"Coût final : {best_cost}")
+print(f"Meilleur coût connu : {BEST_KNOWN.get(instance_num, '?')}\n")
+
+nom, best_mapping, best_cost, duree, nb_evals = run(methode)
+
+print(f"\n{'='*50}")
+print(f"[{nom}] Instance {instance_num}")
+print(f"  Coût trouvé    : {best_cost}")
+print(f"  Meilleur connu : {BEST_KNOWN.get(instance_num, '?')}")
+ecart = best_cost - BEST_KNOWN.get(instance_num, best_cost)
+print(f"  Écart          : +{ecart}" if ecart >= 0 else f"  Écart          : {ecart} (record battu !)")
+print(f"  Durée          : {duree:.2f}s")
+print(f"  Évaluations    : {nb_evals}")
+print(f"  Association    : {best_mapping}")
+
+# Écriture du fichier de rendu
+fichier = f"{nom_groupe}_Instance_{instance_num}.txt"
+with open(fichier, "w") as f:
+    f.write(" ".join(str(x) for x in best_mapping) + f" {best_cost}\n")
+print(f"\nRésultat écrit dans : {fichier}")
 
 
     
