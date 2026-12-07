@@ -71,15 +71,88 @@ horizon_tabou = 12
 nb_eduques = 2            # nb d'ILOTS qui eduquent, par generation (rotation)
 enfants_eduques = 1       # nb d'enfants eduques par ilot selectionne
 
-# --- Redemarrage d'ilot sur stagnation locale (v8.3 : hybride) ---
-patience_ilot = 12                # generations sans amelioration locale
-elitisme_redemarrage = 2          # comme v8.1 (v8.2 en gardait 6 : trop peu de renouvellement)
-immigrants_aleatoires = 2         # NOUVEAU v8.3 : juste assez pour changer de bassin
-                                  # v8.1 en injectait 4-5 (cout ~48 contre ~30 pour le champion)
-                                  # -> cycle infernal. v8.2 en injectait 0 -> meme bassin epuise.
+# --- Specialisation des ilots (v10) : EXPERIENCE TESTEE PUIS NEUTRALISEE ---
+#
+# MOTIVATION INITIALE : les ilots produisent deux types de travail dont les couts
+# sont opposes.
+#   - diversification : individus neufs -> evaluations Qiskit PLEINES
+#   - intensification : variantes proches, souvent deja en cache -> quasi GRATUITES
+# Sur l'instance 1 : 7,8 nouveaux individus par generation pour 40 enfants produits,
+# soit 80 % du travail absorbe gratuitement par le cache.
+#
+# RESULTAT MESURE de la repartition 1 div / 3 int : ELLE NE TIENT PAS SES PROMESSES.
+#   - instance 1 : 35 au lieu de 32 (degradation)
+#   - instance 3 : 116 au lieu de 115 (neutre)
+#   - instance 9 : 34 au lieu de 40 (mais ce gain vient du critere d'arret, pas d'ici)
+#
+# CAUSE IDENTIFIEE : l'ilot de diversification redemarre AUTANT que les trois ilots
+# d'intensification reunis (mesure : 20/20 sur l'instance 1, 23/23 sur l'instance 3).
+# Avec patience 8 et mutation 0.50, il produit du bruit et ses migrations injectent
+# des individus mediocres dans les ilots d'intensification.
+#
+
+
+# DECISION : specialisation NEUTRALISEE -> tous les ilots utilisent `profil_std`,
+# qui reproduit EXACTEMENT les parametres de la v9 (mutation 0.35, patience 12,
+# 2 immigrants, 2 elites).
+#
+# ATTENTION (erreur corrigee) : passer les ilots en "int" n'etait PAS neutre, car
+# le profil int modifie 4 parametres de base (mutation 0.20, patience 40, 1 immigrant,
+# 4 elites). Mesure : instance 1 a 35 au lieu de 32, instance 3 a 119 au lieu de 115.
+# Le profil reellement neutre est celui ci-dessous.
+types_ilots = ["std", "std", "std", "std"]
+
+profil_std = {
+    "prob_mutation": 0.35,        # valeur v9
+    "patience_ilot": 12,          # valeur v9
+    "immigrants_aleatoires": 2,   # valeur v9
+    "elitisme_redemarrage": 2,    # valeur v9
+}
+profil_div = {
+    "prob_mutation": 0.50,        # explore largement
+    "patience_ilot": 8,           # relance vite
+    "immigrants_aleatoires": 3,   # injecte du materiel neuf
+    "elitisme_redemarrage": 2,
+}
+profil_int = {
+    "prob_mutation": 0.20,        # preserve les bons schemas
+    "patience_ilot": 40,          # laisse converger longuement
+    "immigrants_aleatoires": 1,
+    "elitisme_redemarrage": 4,
+}
+
+nb_int_eduques_par_generation = 2   # parmi les ilots INT
+freq_eduque_div = 4                 # le DIV n'eduit qu'une generation sur 4
+
 # Plafond GLISSANT : un redemarrage ancien expire apres `fenetre_rearmement` generations.
 fenetre_rearmement = 30           # profondeur de la fenetre glissante
 max_redemarrages_fenetre = 2      # redemarrages autorises DANS la fenetre
+
+
+def profil(k):
+    """Renvoie le profil de parametres de l'ilot k."""
+    t = types_ilots[k]
+    if t == "div":
+        return profil_div
+    if t == "int":
+        return profil_int
+    return profil_std
+
+# --- Critere d'arret global ---
+# Sans ce critere, la boucle d'exploration tourne jusqu'a epuisement des
+# `budget_exploration` evaluations, meme quand plus rien ne progresse.
+# Mesure v8.1 (instance 3) : derniere amelioration a la generation 385, puis
+# 1424 generations steriles jusqu'a la fin (generation 1809).
+#
+# 300 = compromis : le saut observe entre les gen. 44 et 385 (instance 3) vaut 341,
+# donc un seuil plus bas couperait avant l'amelioration ; un seuil plus haut (500)
+# laisserait passer mais economiserait peu de temps.
+#
+# IMPORTANT : ce critere ne coupe QUE la boucle d'exploration. La phase
+# d'intensification finale (400 evals sur les champions d'ilots) s'execute
+# TOUJOURS : c'est la phase la plus rentable mesuree (instance 1 : 41 -> 32,
+# instance 9 : 51 -> 40). Un arret qui la sauterait detruirait les gains de v9.
+patience_globale = 300            # generations sans amelioration du record avant arret
 
 # --- Intensification finale (v8.3 : sur l'elite des ilots) ---
 # Observation decisive : la LS finale ameliore encore le cout APRES les evaluations d'evolution.
@@ -498,7 +571,7 @@ def migrer(ilots, scores_ilots):
             scores_ilots[k][pire] = evaluer(migrant)
 
 
-def redemarrer_ilot(ilot, scores, champion_local, nb_redemarrages_recents):
+def redemarrer_ilot(ilot, scores, champion_local, nb_redemarrages_recents, profil_ilot=None):
     """Reinitialise un ilot sur stagnation locale — compromis hybride (v8.3).
 
     HISTORIQUE DES REGLAGES (les trois ont ete mesures) :
@@ -523,13 +596,18 @@ def redemarrer_ilot(ilot, scores, champion_local, nb_redemarrages_recents):
     Contrairement au redemarrage global de la v3 (mesure inefficace), on ne touche
     qu'a UN ilot : les autres continuent de progresser.
     """
+    if profil_ilot is None:
+        profil_ilot = profil_int
+    gardes_cfg = profil_ilot["elitisme_redemarrage"]
+    immigrants_cfg = profil_ilot["immigrants_aleatoires"]
+
     ordre = sorted(range(len(ilot)), key=lambda i: scores[i])
-    gardes = min(elitisme_redemarrage, len(ilot))
+    gardes = min(gardes_cfg, len(ilot))
     nouveau = [ilot[i][:] for i in ordre[:gardes]]
     nouveaux_scores = [scores[i] for i in ordre[:gardes]]
 
     # Un PEU d'aleatoire, pour changer de bassin (v8.3).
-    nb_immigrants = min(immigrants_aleatoires, taille_ilot - len(nouveau))
+    nb_immigrants = min(immigrants_cfg, taille_ilot - len(nouveau))
     for _ in range(max(0, nb_immigrants)):
         ind = creer_individu()
         nouveau.append(ind)
@@ -620,14 +698,24 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None):
     nb_redemarrages_ilot = [0] * nb_ilots   # compteur cumule, pour le log uniquement
     evals_redemarrages = 0                  # depense reelle, pour le plafond dedie (v8.3)
 
+    # Critere d'arret global : compteur de generations sans amelioration du RECORD.
+    # Distinct de `stagnation_ilot` (local a un ilot).
+    stagnation_globale = 0
+    arret_anticipe = False
+
     gen = 0
     while not budget_epuise_pour_recherche():
         gen += 1
+
+        # On memorise le record avant la generation pour detecter une amelioration
+        best_cost_avant_generation = best_cost
 
         for k in range(nb_ilots):
             ilot = ilots[k]
             scores = scores_ilots[k]
             meilleur_avant = min(scores)
+            prof = profil(k)              # v10 : parametres propres au type d'ilot
+            type_ilot = types_ilots[k]
 
             ordre = sorted(range(taille_ilot), key=lambda i: scores[i])
             ilot_trie = [ilot[i] for i in ordre]
@@ -647,20 +735,32 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None):
                     nouveau[pire] = ind_g[:]
                     nouveaux_scores[pire] = cout_g
 
-            # Enfants
+            # Enfants (v10 : taux de mutation propre au type d'ilot)
             while len(nouveau) < taille_ilot and not budget_epuise_pour_recherche():
                 p1 = selection_tournoi(ilot, scores)
                 p2 = selection_tournoi(ilot, scores)
 
                 enfant = croisement_ox(p1, p2)
-                if random.random() < prob_mutation:
+                if random.random() < prof["prob_mutation"]:
                     enfant = mutation(enfant)
 
                 nouveau.append(enfant)
                 nouveaux_scores.append(evaluer(enfant))
 
-            # VNS en rotation : seuls nb_eduques ilots eduquent par generation
-            eduquer_cet_ilot = ((gen + k) % nb_ilots) < nb_eduques
+            # VNS : repartition selon le type d'ilot.
+            #   - "std" (configuration par defaut) : rotation equitable de la v9,
+            #     `nb_eduques` ilots eduquent par generation ;
+            #   - "int" : eduquent en priorite (nb_int_eduques_par_generation) ;
+            #   - "div" : n'eduit qu'une generation sur freq_eduque_div.
+            if type_ilot == "int":
+                ilots_int = [j for j in range(nb_ilots) if types_ilots[j] == "int"]
+                rang_int = ilots_int.index(k)
+                eduquer_cet_ilot = ((gen + rang_int) % len(ilots_int)) < nb_int_eduques_par_generation
+            elif type_ilot == "div":
+                eduquer_cet_ilot = (gen % freq_eduque_div) == 0
+            else:
+                eduquer_cet_ilot = ((gen + k) % nb_ilots) < nb_eduques
+
             if eduquer_cet_ilot and not budget_epuise_pour_recherche():
                 ordre_nouveau = sorted(range(len(nouveau)), key=lambda i: nouveaux_scores[i])
                 for r in range(min(enfants_eduques, len(nouveau))):
@@ -715,21 +815,22 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None):
             # Plafond dedie aux redemarrages (v8.3) : 30 redemarrages observes sur les
             # instances 3 et 4 = 360 evals depensees sans amelioration. On borne cette
             # depense a `budget_redemarrages` evaluations tout en gardant le mecanisme.
-            if (stagnation_ilot[k] >= patience_ilot
+            if (stagnation_ilot[k] >= prof["patience_ilot"]
                     and redemarrages_recents < max_redemarrages_fenetre
                     and evals_redemarrages < budget_redemarrages
                     and not budget_epuise_pour_recherche()):
                 nb_redemarrages_ilot[k] += 1
                 historique_redemarrages[k].append(gen)
                 print(
-                    f"Gen {gen} | Ilot {k} | Stagnation locale ({stagnation_ilot[k]} gens) "
-                    f"-> Redemarrage #{nb_redemarrages_ilot[k]} "
+                    f"Gen {gen} | Ilot {k} [{type_ilot}] | Stagnation locale "
+                    f"({stagnation_ilot[k]} gens) -> Redemarrage #{nb_redemarrages_ilot[k]} "
                     f"({redemarrages_recents + 1}/{max_redemarrages_fenetre} dans la fenetre)"
                 )
                 # L'intensite de perturbation croit avec le nb de redemarrages RECENTS
                 avant_redem = nb_evaluations()
                 ilots[k], scores_ilots[k] = redemarrer_ilot(
-                    ilots[k], scores_ilots[k], champion_ilot[k], redemarrages_recents + 1
+                    ilots[k], scores_ilots[k], champion_ilot[k], redemarrages_recents + 1,
+                    profil_ilot=prof
                 )
                 # Comptabilise la depense reelle du redemarrage pour le plafond dedie
                 evals_redemarrages += nb_evaluations() - avant_redem
@@ -740,6 +841,25 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None):
         # Migration periodique
         if gen % migration_intervalle == 0:
             migrer(ilots, scores_ilots)
+
+        # --- Critere d'arret global ---
+        # On compare le record avant/apres la generation. Le VNS et les
+        # redemarrages peuvent ameliorer best_cost en cours de generation,
+        # d'ou la mesure sur l'ensemble de la generation.
+        if best_cost < best_cost_avant_generation:
+            stagnation_globale = 0
+        else:
+            stagnation_globale += 1
+
+        if stagnation_globale >= patience_globale:
+            arret_anticipe = True
+            print(
+                f"Arret anticipe a la generation {gen} : "
+                f"{stagnation_globale} generations sans amelioration du record "
+                f"(patience_globale={patience_globale}) | "
+                f"{nb_evaluations()} evals consommees sur {budget_exploration} d'exploration"
+            )
+            break
 
     # ---------------------------------------------------------------------
     # PHASE FINALE v8.3 : intensification sur l'ELITE DES ILOTS
@@ -795,9 +915,17 @@ def main(inst=None, func_fitness=None, nb_q=None, nb_phys=None):
             best_mapping = ind_final[:]
 
     duree = time.time() - debut
+    motif = (
+        f"patience globale ({patience_globale} gen. sans amelioration)"
+        if arret_anticipe
+        else "budget d'exploration epuise"
+    )
     print(
-        f"Arret : budget d'evaluations | {nb_evaluations()} evals Qiskit "
-        f"| {gen} generations | {nb_ilots} ilots"
+        f"Arret de l'exploration : {motif} | {gen} generations | {nb_ilots} ilots"
+    )
+    print(
+        f"Total : {nb_evaluations()} evals Qiskit (exploration {budget_exploration} "
+        f"+ intensification {budget_reserve})"
     )
 
     return nom, best_mapping, best_cost, duree, len(memo_fitness)

@@ -15,11 +15,11 @@ Run ID           : 2026-11-28_15h07m54
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 3.059 | Rang moy: 2.11 | 9/9 instances)
-Coût sur Inst 3     : 110 (moy: 119.00, std: 9.00, temps moy: 28.72s)
-Mapping              : 9 6 10 4 13 12 0 3 14 2
-Auteur               : Babilou
-Date                 : 28/11/2026 à 14h43
-Version Git          : feat/memetique-v2 @ e891552 (dirty)
-Note benchmark       : memetiquev2 recalibre
-Run ID               : 2026-11-28_14h43m02
+Meilleur algo global : hybride_ag_vns_v2 (Score moy: 2.881 | Rang moy: 1.78 | 9/9 instances)
+Coût sur Inst 3     : 116 (moy: 118.00, std: 2.00, temps moy: 25.31s)
+Mapping              : 11 4 3 13 0 2 14 12 1 15
+Auteur               : Rouxy42
+Date                 : 04/12/2026 à 17h01
+Version Git          : feat/low-qiskit-hybridation @ 2123254 (dirty)
+Note benchmark       : v2 6 iles + plateaux
+Run ID               : 2026-12-04_17h01m42

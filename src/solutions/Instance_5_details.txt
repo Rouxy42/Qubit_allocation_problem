@@ -4,22 +4,22 @@ INSTANCE 5 (n=12, m=20) — DÉTAILS DES SOLUTIONS
 
 1) RECORD ABSOLU SUR L'INSTANCE 5
 ----------------------------------------------------------------
-Coût record      : 307
-Mapping          : 14 9 3 11 16 4 18 15 0 8 6 19
-Algorithme       : insulaire (Insulaire 2 Iles Memetique)
+Coût record      : 300
+Mapping          : 3 8 6 19 1 12 0 18 14 7 17 16
+Algorithme       : insulairev3 (Insulaire v3)
 Auteur           : Babilou
-Date             : 01/12/2026 à 16h47
-Version Git      : main @ 5aac927 (clean)
-Note benchmark   : test modele alg
-Run ID           : 2026-12-01_16h47m37
+Date             : 03/12/2026 à 15h20
+Version Git      : insulairev3 @ 2f502bc (dirty)
+Note benchmark   : benchmark final insulairev3
+Run ID           : 2026-12-03_15h20m16
 
 2) MEILLEUR ALGORITHME GLOBAL (SCORE QUALITÉ+TEMPS À RENDRE)
 ----------------------------------------------------------------
-Meilleur algo global : memetiquev2 (Score moy: 3.059 | Rang moy: 2.11 | 9/9 instances)
-Coût sur Inst 5     : 322 (moy: 322.00, std: 0.00, temps moy: 36.31s)
-Mapping              : 3 7 14 6 10 8 11 2 1 16 9 15
-Auteur               : Babilou
-Date                 : 01/12/2026 à 16h47
-Version Git          : main @ 5aac927 (clean)
-Note benchmark       : test modele alg
-Run ID               : 2026-12-01_16h47m37
+Meilleur algo global : hybride_ag_vns_v2 (Score moy: 2.881 | Rang moy: 1.78 | 9/9 instances)
+Coût sur Inst 5     : 316 (moy: 317.67, std: 1.53, temps moy: 36.16s)
+Mapping              : 14 9 3 1 2 5 11 10 12 8 7 6
+Auteur               : Rouxy42
+Date                 : 04/12/2026 à 17h01
+Version Git          : feat/low-qiskit-hybridation @ 2123254 (dirty)
+Note benchmark       : v2 6 iles + plateaux
+Run ID               : 2026-12-04_17h01m42
