@@ -20,7 +20,7 @@ def fitness(mapping):
 ##     ainsi que "backend" et "circuit" qui sont 
 ##     utiliser dans la fonction objectif (voir fitness) 
 ##-------------------------------------------------------
-instance_num=3     #### Entre 1 et 9 inclue
+instance_num=7                               #### Entre 1 et 9 inclue
 
 backend,circuit,n,m = instance_selector(instance_num)
 
@@ -385,7 +385,7 @@ def mutation_hybride(individu, scores_bras, st):
     n_q, m_q = st["n"], st["m"]
     mutant = individu[:]
 
-    # 1) Mutation structurelle guidée par delta topologique (arme de ton pote)
+    # 1) Mutation structurelle guidée par delta topologique
     if n_q >= 2 and random.random() < 0.65:
         occ = {mutant[k]: k for k in range(n_q)}
         i = random.choice(st["ordre_v"][:max(1, n_q // 3)])
@@ -404,7 +404,7 @@ def mutation_hybride(individu, scores_bras, st):
                 mutant[i], mutant[best_k] = mutant[best_k], mutant[i]
             return mutant, 0
 
-    # 2) Sinon ton Bandit Manchot (epsilon-greedy) d'origine
+    # 2) Sinon, Bandit Manchot (epsilon-greedy) d'origine
     if n_q == m_q:
         bras = 0
     elif random.random() < epsilon:
@@ -502,7 +502,7 @@ def _evoluer_ile_worker(args):
 
 
 # ==============================================================================
-# 4. VNS + TABOU EN PARALLÈLE SUR LES MEILLEURS BASSINS (ARME DE TON POTE)
+# 4. VNS + TABOU EN PARALLÈLE SUR LES MEILLEURS BASSINS
 # ==============================================================================
 def _voisins_tabou(s, st):
     n_q, m_q = st["n"], st["m"]
@@ -730,7 +730,7 @@ def gg(inst=None, func_fitness=None, nb_q=None, nb_phys=None):
 #     Paramètres de préparation au challenge
 # -------------------------------------------------------
 ALGO = "gg"
-NB_RUNS = 3              # Nombre d'exécutions indépendantes par instance
+NB_RUNS = 10              # Nombre d'exécutions indépendantes par instance
 TEMPS_MAX = 300          # Temps maximum en secondes par exécution (None = illimité)
 DOSSIER_OUTPUT = "output"
 
